@@ -1,0 +1,49 @@
+name: basic CI #nombre del workflow
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+# Si alguien hace push a las ramas master o main → correr CI.
+# Si alguien abre un Pull Request hacia master o main → correr CI
+
+
+jobs:
+# Un workflow puede tener varios jobs.
+# Este solo tiene uno llamado build-and-run-pytest.
+  build-and-run-pytest:
+    runs-on: ubuntu-latest # La máquina donde correrá este job será Ubuntu. Es nueva cada vez.
+
+    steps:
+    # First Step: GitHub baja tu repositorio dentro de la VM. Sin este paso, la VM está vacía.
+    - uses: actions/checkout@v4
+
+    # Second step: install python 3.12
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    # Third step: install dependencies and run pytest
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install poetry
+        poetry install
+    
+    # Fourth step: run pytest
+    - name: Run tests
+      run: |
+        poetry run pytest
+
+
+# Es un workflow de GitHub Actions.
+# Traducción: una receta que le dice a GitHub qué hacer automáticamente cada vez que alguien sube código.
+# Este workflow implementa CI (Continuous Integration):
+# cada push o PR hace que GitHub:
+# Cree una máquina nueva (Ubuntu)
+# Instale Python
+# Instale dependencias
+# Corra pytest
+# Te diga si tu código está sano o si lo rompiste miserablemen
